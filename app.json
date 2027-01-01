@@ -11,24 +11,28 @@
       "permissions": [
         "android.permission.BLUETOOTH",
         "android.permission.BLUETOOTH_ADMIN",
-        "android.permission.BLUETOOTH_CONNECT"
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true
     },
-    "name": "Cold Trail — Signal Test",
+    "name": "Cold Trail",
     "newArchEnabled": true,
     "orientation": "portrait",
     "owner": "agent1",
     "plugins": [
-      "react-native-ble-plx"
+      "react-native-ble-plx",
+      "expo-router",
+      "expo-font"
     ],
     "scheme": "coldtrail",
     "slug": "cold-trail-prototype",
     "splash": {
-      "backgroundColor": "#ffffff",
+      "backgroundColor": "#e8f1f4",
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain"
     },
