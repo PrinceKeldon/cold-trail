@@ -23,7 +23,7 @@
     "orientation": "portrait",
     "owner": "agent1",
     "plugins": [
-      "@config-plugins/react-native-ble-plx"
+      "react-native-ble-plx"
     ],
     "scheme": "coldtrail",
     "slug": "cold-trail-prototype",
