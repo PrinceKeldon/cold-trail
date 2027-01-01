@@ -40,8 +40,8 @@ export default function Lobby() {
       style={styles.scroll}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled">
-      <Text style={styles.eyebrow}>Cold Trail</Text>
-      <Text style={styles.title}>FROST.</Text>
+      <Text style={styles.eyebrow}>FROST</Text>
+      <Text style={styles.title}>Cold Trail</Text>
       <Text style={styles.lede}>
         Bluetooth hide and seek. No map — just the trail. Your screen is
         frozen glass. Walk toward the hider and the frost melts.
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   title: {
-    fontSize: 72,
+    fontSize: 60,
     fontFamily: FONTS.heading,
     color: FROST.ink,
     letterSpacing: -2,
