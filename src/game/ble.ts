@@ -226,6 +226,9 @@ const STALE_MS = 15000;
  */
 export class GameScanner {
   private manager: BleManager;
+  /** False when the caller owns the manager — then we must not destroy it. */
+  private ownsManager: boolean;
+  private stateSub: { remove: () => void } | null = null;
   private packets = new Map<string, GamePacket>();
   private timer: ReturnType<typeof setInterval> | null = null;
   private scanning = false;
@@ -237,15 +240,20 @@ export class GameScanner {
     codeHash: number,
     onUpdate: (packets: GamePacket[]) => void,
     onState: (state: State) => void,
+    manager?: BleManager,
   ) {
     this.codeHash = codeHash;
     this.onUpdate = onUpdate;
     this.onState = onState;
-    this.manager = new BleManager();
+    this.manager = manager ?? new BleManager();
+    this.ownsManager = !manager;
   }
 
   start(): void {
-    this.manager.onStateChange((state) => this.onState(state), true);
+    this.stateSub = this.manager.onStateChange(
+      (state) => this.onState(state),
+      true,
+    );
     this.manager
       .startDeviceScan(null, { allowDuplicates: true }, (error, device) => {
         if (error) return;
@@ -290,6 +298,8 @@ export class GameScanner {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    this.stateSub?.remove();
+    this.stateSub = null;
     if (this.scanning) {
       this.manager.stopDeviceScan().catch(() => undefined);
       this.scanning = false;
@@ -298,6 +308,6 @@ export class GameScanner {
 
   destroy(): void {
     this.stop();
-    this.manager.destroy();
+    if (this.ownsManager) this.manager.destroy();
   }
 }

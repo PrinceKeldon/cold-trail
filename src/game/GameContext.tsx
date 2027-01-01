@@ -25,7 +25,7 @@ import {
 import { Linking, Platform } from 'react-native';
 import * as Application from 'expo-application';
 import { Accelerometer } from 'expo-sensors';
-import { State as BleState } from 'react-native-ble-plx';
+import { BleManager, State as BleState } from 'react-native-ble-plx';
 import {
   GameScanner,
   decodePayload,
@@ -139,6 +139,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [navTarget, setNavTarget] = useState<string | null>(null);
 
   const scannerRef = useRef<GameScanner | null>(null);
+  const managerRef = useRef<BleManager | null>(null);
   const codeRef = useRef('');
   const codeHashRef = useRef(0);
   const roleRef = useRef<Role | null>(null);
@@ -216,6 +217,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setPermsOk(ok);
       setPermNote(note);
     });
+  }, []);
+
+  // --- Bluetooth state from launch ---
+  // The lobby buttons only enable when Bluetooth is on, so watch the
+  // adapter state from mount. The scanner used to be the only thing
+  // reporting it, and it only starts after create/join — which is why
+  // Create could never be tapped on the landing screen.
+  useEffect(() => {
+    const manager = new BleManager();
+    managerRef.current = manager;
+    const sub = manager.onStateChange((state) => setBtState(state), true);
+    return () => {
+      sub.remove();
+      manager.destroy();
+      managerRef.current = null;
+    };
   }, []);
 
   // --- round timer ---
@@ -308,6 +325,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       codeHashRef.current,
       handlePackets,
       (state) => setBtState(state),
+      managerRef.current ?? undefined,
     );
     scannerRef.current = scanner;
     scanner.start();
